@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forma Studio — Cinematic Architectural Visualization</title>
+  <meta name="description" content="Cinematic imagery for architects and developers — precise in form, quiet in tone. Interactive 3D architectural visualization of a timber winter pavilion.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338efdf' stroke-width='2'><polygon points='12 2 2 7 12 12 22 7 12 2'/><polyline points='2 17 12 22 22 17'/><polyline points='2 12 12 17 22 12'/></svg>">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+
+  <!-- Loading Screen Overlay -->
+  <div id="loader-overlay" aria-hidden="true">
+    <div class="loader-geometry">
+      <div class="loader-cube outer"></div>
+      <div class="loader-cube inner"></div>
+    </div>
+    <div class="loader-text" id="loader-status">INITIALIZING ENVIRONMENT 0%</div>
+    <div class="loader-bar-wrap">
+      <div class="loader-bar" id="loader-bar"></div>
+    </div>
+  </div>
+
+  <!-- 3D Floating Building Inspection Reticle -->
+  <div id="building-hover-hud" aria-hidden="true">
+    <div class="hover-reticle">
+      <div class="reticle-corner corner-tl"></div>
+      <div class="reticle-corner corner-tr"></div>
+      <div class="reticle-corner corner-bl"></div>
+      <div class="reticle-corner corner-br"></div>
+      <div class="reticle-label" id="reticle-tag">TECTONIC INSPECT</div>
+    </div>
+  </div>
+
+  <!-- Main Hero Viewport -->
+  <main class="hero-wrapper" id="hero-section">
+    <!-- WebGL Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Editorial UI Layer -->
+    <div class="hero-ui">
+      <!-- Site Header -->
+      <header class="site-header">
+        <a href="#hero-section" class="brand-wrap interactive" aria-label="Forma Studio Home">
+          <div class="brand-icon">F</div>
+          <span class="brand-name">Forma<span class="brand-dot">.</span></span>
+        </a>
+
+        <div class="live-badge" id="hero-badge">
+          <span class="badge-pulse"></span>
+          <span id="badge-text">WINTER EXHIBIT — 2026 / LIVE VIEW 01 / WATER</span>
+        </div>
+
+        <div class="header-actions">
+          <button id="sound-toggle" class="sound-toggle-btn interactive" aria-label="Toggle Winter Soundscape">
+            <div class="sound-bars">
+              <span></span><span></span><span></span>
+            </div>
+            <span id="sound-label">SOUND [OFF]</span>
+          </button>
+
+          <a href="#section-atmosphere" class="nav-link interactive">ARCHITECTURE</a>
+          <a href="#section-design" class="nav-link interactive">STUDY</a>
+          <button id="open-contact-header" class="btn-contact-pill interactive">CONTACT ↗</button>
+        </div>
+      </header>
+
+      <!-- Main Editorial Body -->
+      <div class="hero-body">
+        <div class="hero-editorial">
+          <div class="stage-tracker-tag" id="stage-tag">STAGE 01 / 05 — THREE-QUARTER APPROACH</div>
+          <h1 class="hero-headline interactive" id="hero-headline">
+            Architecture, <span class="italic-accent">held in winter</span> <span class="vermilion-accent">light.</span>
+          </h1>
+          <p class="hero-subhead" id="hero-subhead">
+            Cinematic imagery for architects and developers — precise in form, quiet in tone.
+          </p>
+        </div>
+
+        <!-- Right Side HUD Telemetry & Views Panel -->
+        <div class="hero-telemetry">
+          <div class="telemetry-card">
+            <div class="telemetry-header">
+              <span>TELEMETRY FEED</span>
+              <span id="tel-status" class="accent">LIVE</span>
+            </div>
+            <div class="telemetry-rows">
+              <div class="telemetry-row">
+                <span class="tel-label">ELEVATION</span>
+                <span class="tel-val" id="tel-elevation">+14.2m</span>
+              </div>
+              <div class="telemetry-row">
+                <span class="tel-label">WATER LEVEL</span>
+                <span class="tel-val accent" id="tel-water">-0.40m</span>
+              </div>
+              <div class="telemetry-row">
+                <span class="tel-label">AMBIENT TEMP</span>
+                <span class="tel-val warm" id="tel-ambient">2820K</span>
+              </div>
+              <div class="telemetry-row">
+                <span class="tel-label">REFLECTION</span>
+                <span class="tel-val" id="tel-reflection">88.4%</span>
+              </div>
+              <div class="telemetry-row">
+                <span class="tel-label">GRID COORD</span>
+                <span class="tel-val" id="tel-grid">GRID A-04</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Views Navigation Panel -->
+          <nav class="views-panel interactive" aria-label="Camera Views Navigation">
+            <button class="view-nav-btn is-active" data-stage="0">
+              <span>01 APPROACH</span>
+              <span class="view-bullet"></span>
+            </button>
+            <button class="view-nav-btn" data-stage="1">
+              <span>02 REFLECTION</span>
+              <span class="view-bullet"></span>
+            </button>
+            <button class="view-nav-btn" data-stage="2">
+              <span>03 ROOF LAYERS</span>
+              <span class="view-bullet"></span>
+            </button>
+            <button class="view-nav-btn" data-stage="3">
+              <span>04 ELEVATED</span>
+              <span class="view-bullet"></span>
+            </button>
+            <button class="view-nav-btn" data-stage="4">
+              <span>05 COMPOSITION</span>
+              <span class="view-bullet"></span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Hero Footer Controls -->
+      <footer class="hero-footer">
+        <!-- Live Ticker Strip -->
+        <div class="ticker-wrap">
+          <div class="ticker-content">
+            TIMBER SPEC: HINOKI CYPRESS • WATER TEMP: 1.8°C • STRUCTURAL AXIS: 12.4M • SOLAR AZIMUTH: 214° • SNOW DENSITY: 140 KG/M³ • OVERCAST LATITUDE: 35.6°N •
+            TIMBER SPEC: HINOKI CYPRESS • WATER TEMP: 1.8°C • STRUCTURAL AXIS: 12.4M • SOLAR AZIMUTH: 214° • SNOW DENSITY: 140 KG/M³ • OVERCAST LATITUDE: 35.6°N •
+          </div>
+        </div>
+
+        <!-- Center Scroll Gestures Navigation Pill -->
+        <div class="nav-gesture-pill interactive">
+          <button id="prev-stage-btn" class="pill-arrow" aria-label="Previous View">◀</button>
+          <span class="pill-label">SCROLL TO NAVIGATE</span>
+          <button id="next-stage-btn" class="pill-arrow" aria-label="Next View">▶</button>
+          <span class="pill-divider"></span>
+          <span class="pill-hint">[o] HOVER TO INSPECT</span>
+        </div>
+
+        <!-- Secondary Information Area -->
+        <div class="secondary-info-box">
+          <p class="secondary-narrative" id="secondary-narrative">
+            A timber pavilion rests across still water at blue hour; the first frost of form, light and setting.
+          </p>
+          <button id="btn-explore" class="btn-explore-structure interactive">
+            EXPLORE THE STRUCTURE →
+          </button>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <!-- ==============================================================
+       SECTION 1: FROM STRUCTURE TO ATMOSPHERE
+       ============================================================== -->
+  <section class="section-atmosphere" id="section-atmosphere">
+    <div class="atmosphere-container">
+      <!-- Left: Progressive Architectural Reveal Stage -->
+      <div class="reveal-stage" id="reveal-stage">
+        <!-- Blueprint CAD Base Layer -->
+        <img src="./images/render_blueprint.jpg" alt="Architectural wireframe blueprint study of the pavilion" class="layer-blueprint">
+        
+        <!-- Finished Photorealistic Render Layer (Revealed via Clip-Path) -->
+        <img src="./images/render_finished.jpg" alt="Finished architectural visualization with warm lighting and snow" class="layer-finished">
+
+        <!-- Glowing Laser Boundary Scanning Line -->
+        <div class="reveal-laser-line">
+          <span class="laser-telemetry">Y: +12.4m / 0% REVEAL</span>
+        </div>
+
+        <!-- Architectural Annotation Pins -->
+        <div class="arch-pin" style="top: 28%; left: 45%;" data-pin-y="28">
+          <div class="pin-marker"></div>
+          <div class="pin-card">
+            <strong>01 TECTONIC EAVES</strong>
+            <div>Dual-tiered snow eaves with interlocking rafters</div>
+          </div>
+        </div>
+
+        <div class="arch-pin" style="top: 52%; left: 52%;" data-pin-y="52">
+          <div class="pin-marker"></div>
+          <div class="pin-card">
+            <strong>02 SHOJI GLOW</strong>
+            <div>Translucent washi screens radiating 2800K warmth</div>
+          </div>
+        </div>
+
+        <div class="arch-pin" style="top: 76%; left: 35%;" data-pin-y="76">
+          <div class="pin-marker"></div>
+          <div class="pin-card">
+            <strong>03 STILL WATERLINE</strong>
+            <div>Specular cold water boundary grounding the foundation</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Narrative & Services -->
+      <div class="atmosphere-content">
+        <span class="section-label">01 / STRUCTURAL DEVELOPMENT</span>
+        <h2 class="section-title">
+          From Structure <span>to Atmosphere.</span>
+        </h2>
+        <p class="section-desc">
+          Every project begins as a rigorous structural concept. As light, materials, and winter atmosphere are introduced, the diagram transforms into an emotive spatial reality. We capture architecture not merely as physical matter, but as an experience held in quiet atmospheric tension.
+        </p>
+
+        <div class="services-list">
+          <div class="service-card interactive">
+            <div class="service-card-header">
+              <h3 class="service-name">Architectural Imagery</h3>
+              <span class="service-num">01</span>
+            </div>
+            <p class="service-body">
+              Photorealistic stills crafted with meticulous light studies, authentic material tectonics, and poetic compositional restraint.
+            </p>
+          </div>
+
+          <div class="service-card interactive">
+            <div class="service-card-header">
+              <h3 class="service-name">Cinematic Films</h3>
+              <span class="service-num">02</span>
+            </div>
+            <p class="service-body">
+              Temporal architectural narratives featuring fluid camera pacing, atmospheric weather cycles, and evocative sound design.
+            </p>
+          </div>
+
+          <div class="service-card interactive">
+            <div class="service-card-header">
+              <h3 class="service-name">Interactive Experiences</h3>
+              <span class="service-num">03</span>
+            </div>
+            <p class="service-body">
+              Real-time WebGL walkthroughs and digital pavilions that allow clients and patrons to inhabit unbuilt spaces before construction.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================================================
+       SECTION 2: INSIDE THE DESIGN (AXONOMETRIC PROGRESSIVE DRAWING)
+       ============================================================== -->
+  <section class="section-design" id="section-design">
+    <div class="design-container">
+      <div class="design-header-block">
+        <span class="section-label">02 / SPATIAL ANATOMY</span>
+        <h2 class="section-title">
+          Inside <span>the Design.</span>
+        </h2>
+        <p class="section-desc">
+          An orthographic study exploring the structural hierarchy of the pavilion. As you scroll, the pavilion assembles layer by layer from foundational water piers to envelope, light screens, and inner tea ceremony sanctuary.
+        </p>
+      </div>
+
+      <div class="design-stage-layout">
+        <!-- Progressive Drawing Frame (Sticky Left) -->
+        <div class="axon-frame">
+          <div class="axon-frame-header">
+            <span>DRAWING NO. AR-TEAP01</span>
+            <span class="badge">EXPLODED AXONOMETRIC</span>
+            <span>SCALE 1:50</span>
+          </div>
+
+          <div class="axon-svg-wrap">
+            <img src="./images/axonometric_drawing.jpg" alt="Axonometric drawing study" class="axon-study-img">
+
+            <!-- Interactive SVG Layer Overlay -->
+            <svg class="axon-svg-overlay" viewBox="0 0 800 550" xmlns="http://www.w3.org/2000/svg">
+              <!-- Layer 1: Concept & Water Piles -->
+              <g id="layer-concept" class="svg-layer is-visible">
+                <line x1="80" y1="460" x2="720" y2="460" stroke="#38efdf" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.6"/>
+                <circle cx="280" cy="420" r="14" fill="none" stroke="#38efdf" stroke-width="1.2" opacity="0.7"/>
+                <circle cx="520" cy="420" r="14" fill="none" stroke="#38efdf" stroke-width="1.2" opacity="0.7"/>
+              </g>
+
+              <!-- Layer 2: Material & Timber Posts -->
+              <g id="layer-material" class="svg-layer">
+                <rect x="240" y="220" width="320" height="180" fill="none" stroke="#ffb066" stroke-width="2" stroke-dasharray="6 3" opacity="0.8"/>
+              </g>
+
+              <!-- Layer 3: Light & Shoji Screens -->
+              <g id="layer-light" class="svg-layer">
+                <line x1="260" y1="230" x2="500" y2="230" stroke="#ffffff" stroke-width="1.5" opacity="0.85"/>
+                <line x1="260" y1="390" x2="500" y2="390" stroke="#ffffff" stroke-width="1.5" opacity="0.85"/>
+              </g>
+
+              <!-- Layer 4: Experience & Tatami -->
+              <g id="layer-experience" class="svg-layer">
+                <rect x="290" y="270" width="105" height="50" fill="rgba(56, 239, 223, 0.08)" stroke="#38efdf" stroke-width="1"/>
+                <rect x="405" y="270" width="105" height="50" fill="rgba(56, 239, 223, 0.08)" stroke="#38efdf" stroke-width="1"/>
+                <rect x="290" y="330" width="220" height="50" fill="rgba(56, 239, 223, 0.08)" stroke="#38efdf" stroke-width="1"/>
+              </g>
+
+              <!-- Layer 5: Interactive Hotspots -->
+              <g id="layer-annotations" class="svg-layer">
+                <!-- Hotspot 1: Engawa Veranda -->
+                <g class="arch-hotspot" tabindex="0"
+                   data-title="Engawa Veranda"
+                   data-desc="1.2m cantilevered perimeter decking hovering over still water, serving as a contemplative buffer zone."
+                   data-coords="AXIS 1A / +0.45m"
+                   transform="translate(230, 360)">
+                  <circle cx="0" cy="0" r="5" fill="#38efdf"/>
+                  <circle cx="0" cy="0" r="12" fill="none" stroke="#38efdf" stroke-width="1.5" class="hotspot-pulse"/>
+                </g>
+
+                <!-- Hotspot 2: Timber Column Joinery -->
+                <g class="arch-hotspot" tabindex="0"
+                   data-title="Mortise Column Joinery"
+                   data-desc="Traditional four-way interlocking joinery carved from solid Hinoki cypress, designed to flex under heavy snow."
+                   data-coords="NODE 04 / +2.10m"
+                   transform="translate(530, 240)">
+                  <circle cx="0" cy="0" r="5" fill="#ff6e40"/>
+                  <circle cx="0" cy="0" r="12" fill="none" stroke="#ff6e40" stroke-width="1.5" class="hotspot-pulse"/>
+                </g>
+
+                <!-- Hotspot 3: Shoji Screens -->
+                <g class="arch-hotspot" tabindex="0"
+                   data-title="Shoji Glazing System"
+                   data-desc="Double-layered washi paper lattice diffusing bright winter snow reflection into soft interior illumination."
+                   data-coords="BAY 02 / +1.80m"
+                   transform="translate(380, 210)">
+                  <circle cx="0" cy="0" r="5" fill="#38efdf"/>
+                  <circle cx="0" cy="0" r="12" fill="none" stroke="#38efdf" stroke-width="1.5" class="hotspot-pulse"/>
+                </g>
+
+                <!-- Hotspot 4: Sunken Hearth -->
+                <g class="arch-hotspot" tabindex="0"
+                   data-title="Irori Sunken Hearth"
+                   data-desc="Central hearth anchoring the gathering ritual, radiating thermal comfort through cold lake mist."
+                   data-coords="CORE 01 / +0.00m"
+                   transform="translate(400, 310)">
+                  <circle cx="0" cy="0" r="5" fill="#ffb066"/>
+                  <circle cx="0" cy="0" r="12" fill="none" stroke="#ffb066" stroke-width="1.5" class="hotspot-pulse"/>
+                </g>
+              </g>
+            </svg>
+
+            <!-- Floating Tooltip -->
+            <div class="hotspot-tooltip" id="axon-tooltip"></div>
+          </div>
+        </div>
+
+        <!-- Right Side: Process Step Cards -->
+        <div class="process-steps-list">
+          <div class="process-card is-active" data-phase="0">
+            <div class="process-card-step">PHASE 01 / FORM & GROUNDING</div>
+            <h3 class="process-card-title">Concept</h3>
+            <p class="process-card-text">
+              The architecture is conceived from its relationship with the water. Deep submerged timber piles anchor into the lakebed, elevating the living platform above seasonal water fluctuations while giving the structure the visual weightlessness of floating upon ice.
+            </p>
+          </div>
+
+          <div class="process-card" data-phase="1">
+            <div class="process-card-step">PHASE 02 / TECTONICS & TIMBER</div>
+            <h3 class="process-card-title">Material</h3>
+            <p class="process-card-text">
+              Structural posts and beams are milled from aged Hinoki cypress, celebrated for its resistance to dampness and fragrant resin. Mortise-and-tenon connections eliminate modern steel fasteners, allowing timber members to expand and contract across thermal shifts.
+            </p>
+          </div>
+
+          <div class="process-card" data-phase="2">
+            <div class="process-card-step">PHASE 03 / ATMOSPHERE & APERTURES</div>
+            <h3 class="process-card-title">Light</h3>
+            <p class="process-card-text">
+              Overhanging eaves control the low winter sun, preventing glare while casting subtle ambient gradients across the water surface. Sliding lattice panels permit micro-adjustments in privacy, ventilation, and connection to the falling snow.
+            </p>
+          </div>
+
+          <div class="process-card" data-phase="3">
+            <div class="process-card-step">PHASE 04 / RITUAL & TRANQUILITY</div>
+            <h3 class="process-card-title">Experience</h3>
+            <p class="process-card-text">
+              The internal sequence culminates in the tea chamber. Six tatami mats arrange around the central hearth, focusing perspective toward the horizon where still ripples meet the slate blue twilight.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================================================
+       SECTION 3: FOOTER & CONTACT
+       ============================================================== -->
+  <footer class="site-footer" id="site-footer">
+    <div class="footer-container">
+      <div class="footer-hero-invitation">
+        <div class="footer-invitation-text">
+          <h2>Let’s Shape Your <span>Next Vision.</span></h2>
+          <p>
+            Whether embarking on a landmark civic competition, private retreat, or digital architectural experience, we bring unbuilt visions into cinematic focus.
+          </p>
+        </div>
+        <button id="open-contact-footer" class="footer-cta-btn interactive">
+          START A CONVERSATION →
+        </button>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-wrap" style="margin-bottom: 1.2rem;">
+            <div class="brand-icon">F</div>
+            <span class="brand-name">Forma Studio</span>
+          </div>
+          <p>
+            Cinematic architectural visualization studio specializing in high-fidelity imagery, films, and real-time interactive spatial experiences.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h5>NAVIGATION</h5>
+          <ul class="footer-nav-list">
+            <li><a href="#hero-section">01 Hero Pavilion</a></li>
+            <li><a href="#section-atmosphere">02 Structure to Atmosphere</a></li>
+            <li><a href="#section-design">03 Inside the Design</a></li>
+            <li><a href="#site-footer">04 Contact & Inquiries</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>STUDIOS</h5>
+          <p style="margin-bottom: 0.6rem;"><strong>TOKYO</strong><br>Minato-ku, Roppongi 5-11-2</p>
+          <p><strong>ZURICH</strong><br>Limmatquai 48, 8001</p>
+        </div>
+
+        <div class="footer-col">
+          <h5>INQUIRIES</h5>
+          <p style="margin-bottom: 0.6rem;">
+            <a href="mailto:inquiry@formastudio.arch" style="color: var(--accent-cyan); text-decoration: none;">inquiry@formastudio.arch</a>
+          </p>
+          <p>
+            Press: <span style="color: var(--text-muted);">press@formastudio.arch</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <span>© 2026 FORMA STUDIO. ALL RIGHTS RESERVED.</span>
+        <button id="btn-back-to-top" class="btn-back-to-top interactive">
+          BACK TO TOP ↑
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Contact Inquiry Modal Drawer -->
+  <div id="contact-modal" aria-hidden="true">
+    <div class="modal-content">
+      <button id="close-modal-btn" class="modal-close-btn" aria-label="Close Contact Dialog">✕</button>
+      <h3>Start a Project</h3>
+      <p>Share your architectural project details and timeline. Our studio directors will review within 24 hours.</p>
+
+      <form class="contact-form" id="contact-form">
+        <div class="form-field">
+          <label for="input-name">NAME / PRACTICE</label>
+          <input type="text" id="input-name" required placeholder="e.g. Kengo Kuma & Associates">
+        </div>
+
+        <div class="form-field">
+          <label for="input-email">EMAIL ADDRESS</label>
+          <input type="email" id="input-email" required placeholder="name@architects.com">
+        </div>
+
+        <div class="form-field">
+          <label for="input-service">SERVICES REQUIRED</label>
+          <input type="text" id="input-service" placeholder="Architectural Imagery / Film / WebGL">
+        </div>
+
+        <div class="form-field">
+          <label for="input-message">PROJECT SUMMARY</label>
+          <textarea id="input-message" rows="3" placeholder="Tell us about the site, geometry, and key milestones..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-form-submit">SEND INQUIRY →</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
